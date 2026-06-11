@@ -1,12 +1,16 @@
 import { Switch, Route, Router as WouterRouter } from "wouter";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "@/pages/Home";
 import Chat from "@/pages/Chat";
-import NotFound from "@/pages/not-found";
 
-const queryClient = new QueryClient();
+function NotFound() {
+  return (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "#07090f", color: "#fff", fontFamily: "Poppins, sans-serif", flexDirection: "column", gap: 16 }}>
+      <h1 style={{ fontSize: "4rem" }}>404</h1>
+      <p>Yeh page nahi mila 🥺</p>
+      <a href="/" style={{ color: "#87ceeb" }}>← Wapas jaao</a>
+    </div>
+  );
+}
 
 function Router() {
   return (
@@ -18,17 +22,10 @@ function Router() {
   );
 }
 
-function App() {
+export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <WouterRouter base="">
+      <Router />
+    </WouterRouter>
   );
 }
-
-export default App;
