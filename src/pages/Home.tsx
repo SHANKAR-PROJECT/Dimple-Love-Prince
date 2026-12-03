@@ -21,7 +21,7 @@ const SCENES = [
   { id: "sc10", dur: 0,     setup: null },
 ];
 
-const TYPE_MSG = "Dimple... Shayad tujhe khabar bhi nahi, lekin teri ek jhalkani ne meri poori duniya badal di. Main ek taraf se hi sahi — par sacchi mohabbat karta hoon. Na koi dikhawa, na koi jhooth. Bas ye dil hai jo sirf tera naam jaanta hai... aur sirf tera naam leta hai.";
+const TYPE_MSG = "Muskan... Shayad tujhe khabar bhi nahi, lekin teri ek jhalkani ne meri poori duniya badal di. Main ek taraf se hi sahi — par sacchi mohabbat karta hoon. Na koi dikhawa, na koi jhooth. Bas ye dil hai jo sirf tera naam jaanta hai... aur sirf tera naam leta hai.";
 
 export default function Home() {
   const [overlayHidden, setOverlayHidden] = useState(false);
@@ -235,7 +235,7 @@ export default function Home() {
         .ov-name { font-family:var(--ff-script);font-size:clamp(2.8rem,11vw,5.5rem);color:var(--white);
           line-height:1;letter-spacing:1px;text-shadow:0 0 40px var(--red-glow),0 0 80px rgba(230,57,70,0.2);margin-bottom:12px; }
         .ov-name em { color:var(--red);font-style:normal; }
-        .ov-name .dimple-sky { color:var(--sky);text-shadow:0 0 40px var(--sky-glow),0 0 80px rgba(135,206,235,0.2);font-style:normal; }
+        .ov-name .muskan-sky { color:var(--sky);text-shadow:0 0 40px var(--sky-glow),0 0 80px rgba(135,206,235,0.2);font-style:normal; }
         .ov-tagline { font-family:var(--ff-serif);font-size:clamp(1rem,3vw,1.3rem);color:var(--muted);font-style:italic;margin-bottom:36px;letter-spacing:1px; }
         .start-btn { display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#9b1d20,#e63946);
           color:#fff;border:none;cursor:pointer;padding:16px 38px;font-family:var(--ff-sans);font-size:1.05rem;font-weight:500;
@@ -406,7 +406,7 @@ export default function Home() {
       <div className={`overlay${overlayHidden ? " hidden" : ""}`} style={{ zIndex: 100 }}>
         <div className="ov-box">
           <div className="ov-ring"><div className="ov-heart-big">❤️</div></div>
-          <h1 className="ov-name">Prince <em>Love</em> <span className="dimple-sky">Dimple</span></h1>
+          <h1 className="ov-name">Prince <em>Love</em> <span className="muskan-sky">Muskan</span></h1>
           <p className="ov-tagline">Ek dil ki ek khaas baat...</p>
           <button className="start-btn" onClick={handleStart}>
             <span style={{ fontSize: "1.2rem" }}>💌</span>
@@ -423,7 +423,7 @@ export default function Home() {
         <div className={`scene${activeScene === "sc1" ? " active" : ""}`} id="sc1">
           <div className="sc-inner">
             <p className="pre-title reveal-up d1">Dil ke kisi kone se...</p>
-            <h2 className="big-title reveal-up d2">Meri<br /><span className="name-glow">Dimple</span></h2>
+            <h2 className="big-title reveal-up d2">Meri<br /><span className="name-glow">Muskan</span></h2>
             <p className="small-sub reveal-up d3">tumhare liye yeh khaas lamha hai 🌹</p>
           </div>
         </div>
@@ -453,7 +453,7 @@ export default function Home() {
               <p className="shayri-line sl2 reveal-up d3"> Ek tarfa sahi, par sachchi hai ye mohabbat,</p>
               <p className="shayri-line sl4 reveal-up d4"> Tu bhi kabhi samjhe — yahi meri ibaadat..."</p>
               <div className="shayri-ornament flip">❤️</div>
-              <p className="shayri-by reveal-up d5">— Sirf tere liye, Dimple 🩵</p>
+              <p className="shayri-by reveal-up d5">— Sirf tere liye, Muskan 🩵</p>
             </div>
           </div>
         </div>
@@ -507,7 +507,7 @@ export default function Home() {
           <div className="sc-inner">
             <div className="confession-card reveal-scale">
               <div className="cf-icon">🩵</div>
-              <p className="cf-title reveal-up d1">Dimple, sun le...</p>
+              <p className="cf-title reveal-up d1">Muskan, sun le...</p>
               <div className="cf-divider reveal-up d2" />
               <p className="cf-line reveal-up d2">
                 Main jaanta hoon ye <span>ek tarfa</span> hai,<br />
@@ -526,7 +526,7 @@ export default function Home() {
         {/* SC6 */}
         <div className={`scene${activeScene === "sc6" ? " active" : ""}`} id="sc6">
           <div className="sc-inner">
-            <p className="big-words-pre reveal-up d1">Dimple,</p>
+            <p className="big-words-pre reveal-up d1">Muskan,</p>
             <div className="big-words">
               <span className="bw reveal-pop d1">Tum</span>
               <span className="bw reveal-pop d2">Ho</span>
@@ -540,7 +540,7 @@ export default function Home() {
         <div className={`scene${activeScene === "sc7" ? " active" : ""}`} id="sc7">
           <div className="sc-inner">
             <div className="photo-frame reveal-photo">
-              <img src={`${basePath}/img/photo-1.jpg`} alt="Prince Love Dimple" className="photo-img" />
+              <img src={`${basePath}/img/photo-1.jpg`} alt="Prince Love Muskan" className="photo-img" />
             </div>
             <p className="photo-caption reveal-up d3">Yeh pal, yeh khwab — sab tumhara hai 🌹</p>
           </div>
@@ -550,7 +550,7 @@ export default function Home() {
         <div className={`scene${activeScene === "sc7b" ? " active" : ""}`} id="sc7b">
           <div className="sc-inner">
             <div className="photo-frame reveal-photo">
-              <img src={`${basePath}/img/photo-2.jpg`} alt="Prince Love Dimple" className="photo-img" />
+              <img src={`${basePath}/img/photo-2.jpg`} alt="Prince Love Muskan" className="photo-img" />
             </div>
             <p className="photo-caption reveal-up d3">Tum ho toh har raat khoobsurat lagti hai 🕯️</p>
           </div>
@@ -560,7 +560,7 @@ export default function Home() {
         <div className={`scene${activeScene === "sc7c" ? " active" : ""}`} id="sc7c">
           <div className="sc-inner">
             <div className="photo-frame reveal-photo">
-              <img src={`${basePath}/img/photo-3.jpg`} alt="Prince Love Dimple" className="photo-img" />
+              <img src={`${basePath}/img/photo-3.jpg`} alt="Prince Love Muskan" className="photo-img" />
             </div>
             <p className="photo-caption reveal-up d3">Sirf teri aankhon mein doobna chahta hoon 💫</p>
           </div>
@@ -570,9 +570,9 @@ export default function Home() {
         <div className={`scene${activeScene === "sc8" ? " active" : ""}`} id="sc8">
           <div className="sc-inner">
             <div className="photo-frame reveal-photo">
-              <img src={`${basePath}/img/photo-4.jpg`} alt="Prince Love Dimple" className="photo-img" />
+              <img src={`${basePath}/img/photo-4.jpg`} alt="Prince Love Muskan" className="photo-img" />
             </div>
-            <p className="photo-caption reveal-up d3">Prince Weds Dimple — Hamesha ke liye 💍</p>
+            <p className="photo-caption reveal-up d3">Prince Weds Muskan — Hamesha ke liye 💍</p>
           </div>
         </div>
 
@@ -580,7 +580,7 @@ export default function Home() {
         <div className={`scene${activeScene === "sc8b" ? " active" : ""}`} id="sc8b">
           <div className="sc-inner">
             <div className="photo-frame reveal-photo">
-              <img src={`${basePath}/img/photo-5.jpg`} alt="Prince Love Dimple" className="photo-img" />
+              <img src={`${basePath}/img/photo-5.jpg`} alt="Prince Love Muskan" className="photo-img" />
             </div>
             <p className="photo-caption reveal-up d3">Tere bina yeh duniya adhoori hai meri 💖</p>
           </div>
@@ -590,7 +590,7 @@ export default function Home() {
         <div className={`scene${activeScene === "sc8c" ? " active" : ""}`} id="sc8c">
           <div className="sc-inner">
             <div className="photo-frame reveal-photo">
-              <img src={`${basePath}/img/photo-6.jpg`} alt="Prince Love Dimple" className="photo-img" />
+              <img src={`${basePath}/img/photo-6.jpg`} alt="Prince Love Muskan" className="photo-img" />
             </div>
             <p className="photo-caption reveal-up d3">Yeh gulab teri tarah hi pyara hai 🌹</p>
           </div>
@@ -600,9 +600,9 @@ export default function Home() {
         <div className={`scene${activeScene === "sc8d" ? " active" : ""}`} id="sc8d">
           <div className="sc-inner">
             <div className="photo-frame reveal-photo">
-              <img src={`${basePath}/img/photo-7.jpg`} alt="Prince Love Dimple" className="photo-img" />
+              <img src={`${basePath}/img/photo-7.jpg`} alt="Prince Love Muskan" className="photo-img" />
             </div>
-            <p className="photo-caption reveal-up d3">Love you so much, meri Dimple 💝</p>
+            <p className="photo-caption reveal-up d3">Love you so much, meri Muskan 💝</p>
           </div>
         </div>
 
@@ -616,7 +616,7 @@ export default function Home() {
                 </div>
               ))}
             </div>
-            <p className="proposal-pre reveal-up d1">Dimple,</p>
+            <p className="proposal-pre reveal-up d1">Muskan,</p>
             <h2 className="proposal-text reveal-up d2">Kya tum mujhse<br /><span>Shaadi Karogi?</span></h2>
             <p className="proposal-ring reveal-pop d3">💍</p>
             <p className="proposal-sub reveal-up d4">Mere saath har zindagi bitaogi?</p>
