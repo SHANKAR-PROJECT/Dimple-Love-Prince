@@ -19,45 +19,67 @@ export default async function handler(req, res) {
   }
 
   const { message, history } = req.body || {};
-  if (!message) {
-    return res.status(400).json({ error: "No message" });
+  if (typeof message !== "string" || !message.trim() || message.length > 2000) {
+    return res.status(400).json({ error: "Message must be between 1 and 2000 characters" });
   }
 
-  const key = process.env.GROQ_API_KEY;
-  if (!key) {
-    return res.status(500).json({ error: "GROQ_API_KEY missing" });
+  const keys = [...new Set([
+    process.env.GROQ_API_KEY,
+    process.env.GROQ_API_KEY_2,
+    process.env.GROQ_API_KEY_2_2,
+    process.env.GROQ_API_KEY_3,
+    process.env.GROQ_API_KEY_4,
+    process.env.GROQ_API_KEY_5,
+  ].filter((key) => typeof key === "string" && key.trim()).map((key) => key.trim()))];
+
+  if (keys.length === 0) {
+    return res.status(503).json({ error: "Prince AI is not configured" });
   }
 
   const safe = Array.isArray(history)
-    ? history.slice(-16).filter((m) => m && m.role && m.content)
+    ? history.slice(-16).filter((m) =>
+        m && (m.role === "user" || m.role === "assistant") &&
+        typeof m.content === "string" && m.content.length <= 2000
+      ).map(({ role, content }) => ({ role, content }))
     : [];
 
   const msgs = [
     { role: "system", content: SYSTEM },
     ...safe,
-    { role: "user", content: message },
+    { role: "user", content: message.trim() },
   ];
 
-  try {
-    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
-        messages: msgs,
-        max_tokens: 200,
-        temperature: 0.92,
-      }),
-    });
+  for (const key of keys) {
+    try {
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${key}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "qwen/qwen3.8-27b",
+          messages: msgs,
+          max_tokens: 200,
+          temperature: 0.92,
+        }),
+        signal: AbortSignal.timeout(3000),
+      });
 
-    const data = await r.json();
-    const reply = data?.choices?.[0]?.message?.content?.trim();
-    if (!reply) throw new Error("Empty reply from AI");
-    return res.json({ reply });
-  } catch (e) {
-    return res.status(500).json({ error: e.message });
+      if (!r.ok) {
+        if ([401, 402, 403, 404, 408, 409, 429].includes(r.status) || r.status >= 500) continue;
+        return res.status(502).json({ error: "Prince AI could not process this message" });
+      }
+
+      const data = await r.json();
+      const reply = data?.choices?.[0]?.message?.content;
+      if (typeof reply === "string" && reply.trim()) {
+        return res.json({ reply: reply.trim() });
+      }
+    } catch {
+      // Try the next key if the provider is unreachable or times out.
+    }
   }
+
+  return res.status(503).json({ error: "Prince AI is temporarily unavailable. Please try again." });
 }
