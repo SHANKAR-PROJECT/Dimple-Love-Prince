@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { PhotoScene, photoMoments } from "./PhotoScene";
 
 const SCENES = [
   { id: "sc1",  dur: 3200,  setup: null },
@@ -10,13 +11,10 @@ const SCENES = [
   { id: "sc5b", dur: 7500,  setup: "shayriLines2" },
   { id: "sc5c", dur: 5000,  setup: null },
   { id: "sc6",  dur: 3200,  setup: null },
-  { id: "sc7",  dur: 3800,  setup: null },
-  { id: "sc7b", dur: 3800,  setup: null },
-  { id: "sc7c", dur: 3800,  setup: null },
-  { id: "sc8",  dur: 3800,  setup: null },
-  { id: "sc8b", dur: 3800,  setup: null },
-  { id: "sc8c", dur: 3800,  setup: null },
-  { id: "sc8d", dur: 3800,  setup: null },
+  { id: "sc7",  dur: 12000, setup: null },
+  { id: "sc7b", dur: 12000, setup: null },
+  { id: "sc7c", dur: 12000, setup: null },
+  { id: "sc8",  dur: 12000, setup: null },
   { id: "sc9",  dur: 6000,  setup: "floatHearts" },
   { id: "sc10", dur: 0,     setup: null },
 ];
@@ -26,6 +24,7 @@ const TYPE_MSG = "Muskan... Shayad tujhe khabar bhi nahi, lekin teri ek jhalkani
 export default function Home() {
   const [overlayHidden, setOverlayHidden] = useState(false);
   const [activeScene, setActiveScene] = useState<string | null>(null);
+  const [photoPaused, setPhotoPaused] = useState(false);
   const [letterText, setLetterText] = useState("");
   const [cursorHidden, setCursorHidden] = useState(false);
   const [s5Shown, setS5Shown] = useState<string[]>([]);
@@ -156,6 +155,8 @@ export default function Home() {
   }
 
   function showScene(idx: number) {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setPhotoPaused(false);
     currentIdxRef.current = idx;
     const s = SCENES[idx];
     setActiveScene(s.id);
@@ -172,7 +173,7 @@ export default function Home() {
     }
   }
 
-  function startShow() {
+  function startShow(fromPhotos = false) {
     if (timerRef.current) clearTimeout(timerRef.current);
     if (typeTimerRef.current) clearInterval(typeTimerRef.current);
     if (s5TimerRef.current) clearTimeout(s5TimerRef.current);
@@ -183,13 +184,22 @@ export default function Home() {
     setS5bShown([]);
     setFloatHearts([]);
     currentIdxRef.current = -1;
-    showScene(0);
+    showScene(fromPhotos ? SCENES.findIndex(scene => scene.id === photoMoments[0].id) : 0);
   }
 
-  function handleStart() {
-    try { audioRef.current?.play(); } catch (e) {}
+  function handleStart(fromPhotos = false) {
+    void audioRef.current?.play().catch(() => {});
     setOverlayHidden(true);
-    setTimeout(startShow, 500);
+    setTimeout(() => startShow(fromPhotos), 500);
+  }
+
+  function togglePhotoPause() {
+    if (photoPaused) {
+      showScene(currentIdxRef.current);
+    } else {
+      if (timerRef.current) clearTimeout(timerRef.current);
+      setPhotoPaused(true);
+    }
   }
 
   function handleReplay() {
@@ -244,11 +254,38 @@ export default function Home() {
         .start-btn:active{transform:scale(0.96);}
         @keyframes btnGlow { 0%,100%{box-shadow:0 4px 30px rgba(230,57,70,0.5),0 0 0 0 rgba(230,57,70,0.4);}50%{box-shadow:0 4px 40px rgba(230,57,70,0.7),0 0 0 10px rgba(230,57,70,0);} }
         .ov-note { margin-top:18px;font-size:0.78rem;color:var(--muted);letter-spacing:0.5px; }
+        .overlay { background:#2a141d; overflow-y:auto; padding:24px; }
+        .cover-layout { width:min(100%,960px); display:flex; align-items:center; justify-content:center; gap:clamp(32px,7vw,90px); }
+        .cover-copy { flex:1; text-align:center; color:#f8ede9; }
+        .cover-eyebrow { font:500 11px/1.5 var(--ff-sans); color:#eaaeb7; letter-spacing:.24em; text-transform:uppercase; }
+        .cover-title { font:600 clamp(3.8rem,8vw,6.8rem)/.9 var(--ff-serif); color:#f8ede9; margin:20px 0; }
+        .cover-title span { display:block; color:#eaaeb7; font-style:italic; }
+        .cover-subtitle { font:italic 500 clamp(1.1rem,2vw,1.4rem)/1.5 var(--ff-serif); color:#f8ede9; }
+        .cover-actions { display:flex; flex-direction:column; align-items:center; gap:12px; margin-top:28px; }
+        .cover-primary,.cover-secondary { min-height:46px; padding:12px 26px; border-radius:99px; font:500 13px/1.2 var(--ff-sans); cursor:pointer; }
+        .cover-primary { background:#f8ede9; color:#2a141d; border:1px solid #f8ede9; }
+        .cover-secondary { background:transparent; color:#f8ede9; border:1px solid #a86a77; }
+        .cover-primary:hover,.cover-secondary:hover { background:#eaaeb7; color:#2a141d; }
+        .cover-primary:focus-visible,.cover-secondary:focus-visible { outline:2px solid #eaaeb7; outline-offset:4px; }
+        .cover-picture { flex:0 1 350px; width:min(100%,350px); padding:8px; background:#f8ede9; border-radius:8px; box-shadow:0 24px 70px rgba(18,5,11,.35); transform:rotate(3deg); }
+        .cover-picture img { display:block; width:100%; aspect-ratio:1; object-fit:cover; border-radius:3px; }
+        .cover-footnote { margin-top:18px; color:#eaaeb7; font:italic 500 1rem/1.4 var(--ff-serif); }
+        @media (max-width:700px) {
+          .overlay { padding:20px; }
+          .cover-layout { flex-direction:column-reverse; gap:16px; margin:auto; }
+          .cover-picture { flex:none; width:min(49vw, 205px, 30vh); padding:5px; }
+          .cover-copy { flex:none; }
+          .cover-title { margin:10px 0; font-size:clamp(3rem,13vw,4rem); }
+          .cover-subtitle { font-size:1.05rem; }
+          .cover-actions { margin-top:18px; gap:8px; }
+          .cover-primary,.cover-secondary { min-height:42px; padding:10px 22px; }
+          .cover-footnote { margin-top:12px; }
+        }
 
         #stage { position:fixed;inset:0;z-index:1; }
         .scene { position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:32px 20px;
-          opacity:0;pointer-events:none;transition:opacity 0.7s ease; }
-        .scene.active { opacity:1;pointer-events:auto; }
+          opacity:0;visibility:hidden;pointer-events:none;transition:opacity 0.7s ease,visibility 0.7s ease; }
+        .scene.active { opacity:1;visibility:visible;pointer-events:auto; }
         .sc-inner { width:100%;max-width:680px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px; }
 
         #sc1  { background:radial-gradient(ellipse at 50% 40%,#0d2a4a 0%,#071828 50%,#020e1a 100%); }
@@ -404,15 +441,20 @@ export default function Home() {
 
       {/* Overlay */}
       <div className={`overlay${overlayHidden ? " hidden" : ""}`} style={{ zIndex: 100 }}>
-        <div className="ov-box">
-          <div className="ov-ring"><div className="ov-heart-big">❤️</div></div>
-          <h1 className="ov-name">Prince <em>Love</em> <span className="muskan-sky">Muskan</span></h1>
-          <p className="ov-tagline">Ek dil ki ek khaas baat...</p>
-          <button className="start-btn" onClick={handleStart}>
-            <span style={{ fontSize: "1.2rem" }}>💌</span>
-            <span>Shuru Karo</span>
-          </button>
-          <p className="ov-note">tap karo aur dekho jaadu ✨</p>
+        <div className="cover-layout">
+          <div className="cover-copy">
+            <p className="cover-eyebrow">Ek chhoti si love story</p>
+            <h1 className="cover-title">Prince <span>&amp; Muskan</span></h1>
+            <p className="cover-subtitle">Kuch lamhe, kuch khwaab... sirf tumhare naam.</p>
+            <div className="cover-actions">
+              <button className="cover-primary" onClick={() => handleStart()}>Dil ki baat suno</button>
+              <button className="cover-secondary" onClick={() => handleStart(true)}>Hamare pal dekho &nbsp;→</button>
+            </div>
+            <p className="cover-footnote">Dil se, sirf tumhare liye.</p>
+          </div>
+          <div className="cover-picture">
+            <img src={photoMoments[2].image} alt="Prince aur Muskan ek pyaar bhari jhappi mein" />
+          </div>
         </div>
       </div>
 
@@ -536,75 +578,18 @@ export default function Home() {
           </div>
         </div>
 
-        {/* SC7 */}
-        <div className={`scene${activeScene === "sc7" ? " active" : ""}`} id="sc7">
-          <div className="sc-inner">
-            <div className="photo-frame reveal-photo">
-              <img src={`${basePath}/img/photo-1.jpg`} alt="Prince Love Muskan" className="photo-img" />
-            </div>
-            <p className="photo-caption reveal-up d3">Yeh pal, yeh khwab — sab tumhara hai 🌹</p>
-          </div>
-        </div>
-
-        {/* SC7b */}
-        <div className={`scene${activeScene === "sc7b" ? " active" : ""}`} id="sc7b">
-          <div className="sc-inner">
-            <div className="photo-frame reveal-photo">
-              <img src={`${basePath}/img/photo-2.jpg`} alt="Prince Love Muskan" className="photo-img" />
-            </div>
-            <p className="photo-caption reveal-up d3">Tum ho toh har raat khoobsurat lagti hai 🕯️</p>
-          </div>
-        </div>
-
-        {/* SC7c */}
-        <div className={`scene${activeScene === "sc7c" ? " active" : ""}`} id="sc7c">
-          <div className="sc-inner">
-            <div className="photo-frame reveal-photo">
-              <img src={`${basePath}/img/photo-3.jpg`} alt="Prince Love Muskan" className="photo-img" />
-            </div>
-            <p className="photo-caption reveal-up d3">Sirf teri aankhon mein doobna chahta hoon 💫</p>
-          </div>
-        </div>
-
-        {/* SC8 */}
-        <div className={`scene${activeScene === "sc8" ? " active" : ""}`} id="sc8">
-          <div className="sc-inner">
-            <div className="photo-frame reveal-photo">
-              <img src={`${basePath}/img/photo-4.jpg`} alt="Prince Love Muskan" className="photo-img" />
-            </div>
-            <p className="photo-caption reveal-up d3">Prince Weds Muskan — Hamesha ke liye 💍</p>
-          </div>
-        </div>
-
-        {/* SC8b */}
-        <div className={`scene${activeScene === "sc8b" ? " active" : ""}`} id="sc8b">
-          <div className="sc-inner">
-            <div className="photo-frame reveal-photo">
-              <img src={`${basePath}/img/photo-5.jpg`} alt="Prince Love Muskan" className="photo-img" />
-            </div>
-            <p className="photo-caption reveal-up d3">Tere bina yeh duniya adhoori hai meri 💖</p>
-          </div>
-        </div>
-
-        {/* SC8c */}
-        <div className={`scene${activeScene === "sc8c" ? " active" : ""}`} id="sc8c">
-          <div className="sc-inner">
-            <div className="photo-frame reveal-photo">
-              <img src={`${basePath}/img/photo-6.jpg`} alt="Prince Love Muskan" className="photo-img" />
-            </div>
-            <p className="photo-caption reveal-up d3">Yeh gulab teri tarah hi pyara hai 🌹</p>
-          </div>
-        </div>
-
-        {/* SC8d */}
-        <div className={`scene${activeScene === "sc8d" ? " active" : ""}`} id="sc8d">
-          <div className="sc-inner">
-            <div className="photo-frame reveal-photo">
-              <img src={`${basePath}/img/photo-7.jpg`} alt="Prince Love Muskan" className="photo-img" />
-            </div>
-            <p className="photo-caption reveal-up d3">Love you so much, meri Muskan 💝</p>
-          </div>
-        </div>
+        {photoMoments.map((moment, index) => (
+          <PhotoScene
+            key={moment.id}
+            moment={moment}
+            index={index}
+            active={activeScene === moment.id}
+            paused={photoPaused}
+            onPrevious={() => showScene(currentIdxRef.current - 1)}
+            onNext={() => showScene(currentIdxRef.current + 1)}
+            onTogglePause={togglePhotoPause}
+          />
+        ))}
 
         {/* SC9 */}
         <div className={`scene${activeScene === "sc9" ? " active" : ""}`} id="sc9">
