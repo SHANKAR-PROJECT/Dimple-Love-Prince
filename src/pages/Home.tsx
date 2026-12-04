@@ -34,6 +34,7 @@ export default function Home() {
   const [floatHearts, setFloatHearts] = useState<any[]>([]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const musicManuallyPausedRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const typeTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const s5TimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -175,7 +176,7 @@ export default function Home() {
     }
   }
 
-  function startShow(fromPhotos = false) {
+  function startShow() {
     if (timerRef.current) clearTimeout(timerRef.current);
     if (typeTimerRef.current) clearInterval(typeTimerRef.current);
     if (s5TimerRef.current) clearTimeout(s5TimerRef.current);
@@ -186,7 +187,7 @@ export default function Home() {
     setS5bShown([]);
     setFloatHearts([]);
     currentIdxRef.current = -1;
-    showScene(fromPhotos ? SCENES.findIndex(scene => scene.id === photoMoments[0].id) : 0);
+    showScene(0);
   }
 
   function playMusic() {
@@ -196,16 +197,18 @@ export default function Home() {
 
   function toggleMusic() {
     if (audioRef.current && !audioRef.current.paused) {
+      musicManuallyPausedRef.current = true;
       audioRef.current.pause();
     } else {
+      musicManuallyPausedRef.current = false;
       playMusic();
     }
   }
 
-  function handleStart(fromPhotos = false) {
-    playMusic();
+  function handleStart() {
+    if (audioRef.current?.paused && !musicManuallyPausedRef.current) playMusic();
     setOverlayHidden(true);
-    setTimeout(() => startShow(fromPhotos), 500);
+    setTimeout(() => startShow(), 500);
   }
 
   function togglePhotoPause() {
@@ -297,7 +300,7 @@ export default function Home() {
           .cover-footnote { margin-top:12px; }
         }
 
-        .music-control { position:fixed;top:16px;right:16px;z-index:10;min-height:40px;padding:9px 14px;border:1px solid #a86a77;border-radius:999px;background:#2a141d;color:#f8ede9;font:500 12px/1.3 var(--ff-sans);cursor:pointer; }
+        .music-control { position:fixed;top:16px;right:16px;z-index:110;min-height:40px;padding:9px 14px;border:1px solid #a86a77;border-radius:999px;background:#2a141d;color:#f8ede9;font:500 12px/1.3 var(--ff-sans);cursor:pointer; }
         .music-control:hover,.music-control:focus-visible { background:#f8ede9;color:#2a141d;outline:2px solid #eaaeb7;outline-offset:3px; }
         #stage { position:fixed;inset:0;z-index:1; }
         .scene { position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:32px 20px;
@@ -458,17 +461,16 @@ export default function Home() {
         ref={audioRef}
         id="bgMusic"
         src={`${basePath}/je-haa.mp3`}
+        autoPlay
         loop
         preload="metadata"
         onPlay={() => { setMusicPlaying(true); setMusicError(false); }}
         onPause={() => setMusicPlaying(false)}
         onError={() => { setMusicPlaying(false); setMusicError(true); }}
       />
-      {overlayHidden && (
-        <button className="music-control" type="button" onClick={toggleMusic} aria-pressed={musicPlaying} aria-label={musicPlaying ? "Sangeet band karo" : "Sangeet chalao"}>
-          {musicError ? "Gaana phir se chalao" : musicPlaying ? "Music on" : "Music off"}
-        </button>
-      )}
+      <button className="music-control" type="button" onClick={toggleMusic} aria-pressed={musicPlaying} aria-label={musicPlaying ? "Sangeet band karo" : "Sangeet chalao"}>
+        {musicError ? "Gaana phir se chalao" : musicPlaying ? "Music on" : "Music off"}
+      </button>
 
       {/* Overlay */}
       <div className={`overlay${overlayHidden ? " hidden" : ""}`} style={{ zIndex: 100 }}>
@@ -478,8 +480,8 @@ export default function Home() {
             <h1 className="cover-title">Prince <span>&amp; Muskan</span></h1>
             <p className="cover-subtitle">Kuch lamhe, kuch khwaab... sirf tumhare naam.</p>
             <div className="cover-actions">
-              <button className="cover-primary" onClick={() => handleStart()}>Dil ki baat suno</button>
-              <button className="cover-secondary" onClick={() => handleStart(true)}>Hamare pal dekho &nbsp;→</button>
+            <button className="cover-primary" onClick={handleStart}>Dil ki baat suno</button>
+            <button className="cover-secondary" onClick={handleStart}>Hamare pal dekho &nbsp;→</button>
             </div>
             <p className="cover-footnote">Dil se, sirf tumhare liye.</p>
           </div>
