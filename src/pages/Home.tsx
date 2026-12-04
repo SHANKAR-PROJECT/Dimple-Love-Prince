@@ -477,7 +477,7 @@ export default function Home() {
         <div className="cover-layout">
           <div className="cover-copy">
             <p className="cover-eyebrow">Ek chhoti si love story</p>
-            <h1 className="cover-title">Prince <span>&amp; Muskan</span></h1>
+            <h1 className="cover-title">Muskan <span>Love Prince</span></h1>
             <p className="cover-subtitle">Kuch lamhe, kuch khwaab... sirf tumhare naam.</p>
             <div className="cover-actions">
             <button className="cover-primary" onClick={handleStart}>Dil ki baat suno</button>
