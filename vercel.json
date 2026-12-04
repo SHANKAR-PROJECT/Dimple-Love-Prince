@@ -4,6 +4,6 @@
   "installCommand": "npm ci",
   "rewrites": [
     { "source": "/api/chat", "destination": "/api/chat" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|_vercel/).*)", "destination": "/index.html" }
   ]
 }
