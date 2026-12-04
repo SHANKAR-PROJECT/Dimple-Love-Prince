@@ -23,6 +23,8 @@ const TYPE_MSG = "Muskan... Shayad tujhe khabar bhi nahi, lekin teri ek jhalkani
 
 export default function Home() {
   const [overlayHidden, setOverlayHidden] = useState(false);
+  const [musicPlaying, setMusicPlaying] = useState(false);
+  const [musicError, setMusicError] = useState(false);
   const [activeScene, setActiveScene] = useState<string | null>(null);
   const [photoPaused, setPhotoPaused] = useState(false);
   const [letterText, setLetterText] = useState("");
@@ -187,8 +189,21 @@ export default function Home() {
     showScene(fromPhotos ? SCENES.findIndex(scene => scene.id === photoMoments[0].id) : 0);
   }
 
+  function playMusic() {
+    setMusicError(false);
+    void audioRef.current?.play().catch(() => setMusicError(true));
+  }
+
+  function toggleMusic() {
+    if (audioRef.current && !audioRef.current.paused) {
+      audioRef.current.pause();
+    } else {
+      playMusic();
+    }
+  }
+
   function handleStart(fromPhotos = false) {
-    void audioRef.current?.play().catch(() => {});
+    playMusic();
     setOverlayHidden(true);
     setTimeout(() => startShow(fromPhotos), 500);
   }
@@ -282,6 +297,8 @@ export default function Home() {
           .cover-footnote { margin-top:12px; }
         }
 
+        .music-control { position:fixed;top:16px;right:16px;z-index:10;min-height:40px;padding:9px 14px;border:1px solid #a86a77;border-radius:999px;background:#2a141d;color:#f8ede9;font:500 12px/1.3 var(--ff-sans);cursor:pointer; }
+        .music-control:hover,.music-control:focus-visible { background:#f8ede9;color:#2a141d;outline:2px solid #eaaeb7;outline-offset:3px; }
         #stage { position:fixed;inset:0;z-index:1; }
         .scene { position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:32px 20px;
           opacity:0;visibility:hidden;pointer-events:none;transition:opacity 0.7s ease,visibility 0.7s ease; }
@@ -437,7 +454,21 @@ export default function Home() {
 
       <canvas ref={canvasRef} id="hearts" style={{ position: "fixed", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 0 }} />
 
-      <audio ref={audioRef} id="bgMusic" src="https://media.vocaroo.com/mp3/1jHrq2CGxZAW" loop preload="none" />
+      <audio
+        ref={audioRef}
+        id="bgMusic"
+        src={`${basePath}/je-haa.mp3`}
+        loop
+        preload="metadata"
+        onPlay={() => { setMusicPlaying(true); setMusicError(false); }}
+        onPause={() => setMusicPlaying(false)}
+        onError={() => { setMusicPlaying(false); setMusicError(true); }}
+      />
+      {overlayHidden && (
+        <button className="music-control" type="button" onClick={toggleMusic} aria-pressed={musicPlaying} aria-label={musicPlaying ? "Sangeet band karo" : "Sangeet chalao"}>
+          {musicError ? "Gaana phir se chalao" : musicPlaying ? "Music on" : "Music off"}
+        </button>
+      )}
 
       {/* Overlay */}
       <div className={`overlay${overlayHidden ? " hidden" : ""}`} style={{ zIndex: 100 }}>
